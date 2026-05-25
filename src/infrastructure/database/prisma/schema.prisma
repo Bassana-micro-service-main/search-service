@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SearchHistory {
+  id            String   @id @default(uuid()) @db.Uuid
+  user_id       String?  @db.Uuid
+  query         String   @db.VarChar(200)
+  results_count Int?
+  searched_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id, searched_at], map: "idx_search_history_user")
+  @@map("search_history")
+}
+
+model PopularTerm {
+  term       String   @id @db.VarChar(120)
+  hit_count  BigInt   @default(0)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@map("popular_terms")
+}
+
+model ProductSearchCache {
+  product_id   String   @id @db.Uuid
+  branch_id    String?  @db.Uuid
+  kind         String?  @db.VarChar(20)
+  name         String   @db.VarChar(200)
+  description  String?  @db.Text
+  category     String?  @db.VarChar(120)
+  price        BigInt?
+  currency     String?  @db.Char(3)
+  badge        String?  @db.VarChar(20)
+  rating_avg   Decimal? @db.Decimal(2, 1)
+  attributes   Json?
+  is_published Boolean  @default(true)
+  updated_at   DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@map("product_search_cache")
+}

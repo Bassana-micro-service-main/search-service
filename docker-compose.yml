@@ -1,0 +1,60 @@
+services:
+  search-service-dev:
+    image: search-service-dev
+    container_name: search-service-dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "pnpm exec prisma migrate deploy && pnpm exec prisma generate && pnpm run start:dev"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@search-db-dev:5432/search-db
+    env_file:
+      - .env
+    depends_on:
+      - search-db-dev
+    profiles: ["dev"]
+
+  search-db-dev:
+    image: postgres:16
+    container_name: search-db-dev
+    env_file:
+      - .env
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    profiles: ["dev"]
+
+  search-service-prod:
+    container_name: search-service-prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+      - "5555:5555"
+    env_file:
+      - ./src/infrastructure/config/.env.prod
+    depends_on:
+      - search-db-prod
+    restart: unless-stopped
+    profiles: ["prod"]
+
+  search-db-prod:
+    image: postgres:16
+    container_name: search-db-prod
+    env_file:
+      - ./src/infrastructure/config/.env.prod
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    restart: unless-stopped
+    profiles: ["prod"]
+
+volumes:
+  pgdata-dev:
+  pgdata-prod:
